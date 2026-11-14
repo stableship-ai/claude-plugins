@@ -37,12 +37,18 @@ plain words, no secrets or personal data.
 **Pushing a risky change.** First call `get_checklist` with the files the push changes and read your diff against the
 rules and questions it returns; fix what fails (your own reading, not a result). After checking your change, report what
 you could not confirm with report_concern (what worries you and the files); the next run tests it first. Never
-use it to say something is safe. Push it after the user agrees. Don't call `run_check` to re-test a push or confirm a fix: pushes are checked on their own.
-Call `run_check` with the pushed commit and branch only for a check the push does not give you:
-a wider `scope`, or one narrowed with `flow`, `role` or `endpoint`; the project's path rules set
-a minimum you cannot go below. Wait with `get_run_status` and `wait_seconds`, not a fixed polling timer.
+use it to say something is safe. Push it after the user agrees. Every push gets a free pre-check.
+Don't start a test plan run to re-test a push or confirm a fix: every push is pre-checked, and `verify_fix` re-checks the fix.
+
+**Deeper testing** is a test plan run, paid with the app's credits. `list_plans` lists the plans
+(`full`, `workflows`, `api`, `security`, `payments`, `launch`, `changes` and the app's own) and
+`get_coverage` says what is not fresh; `whats-left` covers everything not tested since it last
+changed. Call `get_quote` for the plan, tell the user what it tests, about how much and the most it
+can charge, and only when they agree call `run_plan` with the quote id. When `run_plan` answers
+402, pass its link on: the user approves the run or adds credits; you never pay. A quote starts
+one run and lasts a day; quote again to repeat one. Wait with `get_run_status` and `wait_seconds`, not a fixed polling timer.
 `block` means the release would be held; `explain_finding` says why. Runs that end
-`failed_infra`, `timed_out` or `cancelled` never block; `rerun_gate` repeats one.
+`failed_infra`, `timed_out` or `cancelled` never block.
 
 **Before editing a file** that concerns sign-in, data access, payments or the database, call
 `get_rules` with `path` set to that file for just the rules that apply to it.

@@ -37,7 +37,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "mcp__plugin_stableship_stableship__run_check|mcp__plugin_stableship_stableship__verify_fix|mcp__plugin_stableship_stableship__rerun_gate|mcp__plugin_stableship_stableship__run_plan",
+        "matcher": "mcp__plugin_stableship_stableship__run_plan|mcp__plugin_stableship_stableship__verify_fix",
         "hooks": [
           {
             "type": "command",

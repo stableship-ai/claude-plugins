@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Stableship PostToolUse hook for run_check, verify_fix and rerun_gate: remember the run ids this session started, so
+ * Stableship PostToolUse hook for run_plan and verify_fix: remember the run ids this session started, so
  * the inbox hook can report their verdicts without being asked. Never blocks, never exits non-zero.
  */
 import { realpathSync } from 'node:fs';

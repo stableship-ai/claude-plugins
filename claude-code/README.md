@@ -3,19 +3,19 @@
 Stableship is a QA and security gate for AI-built apps. Docs: https://stableship.ai/docs/agents/claude-code. This plugin brings it into Claude Code:
 
 - **MCP server.** Connects Claude to the Stableship MCP server (`https://api.stableship.ai/mcp`)
-  with your API token. Tools: `list_projects`, `get_findings`, `get_fix_brief`, `explain_finding`,
-  `run_check`, `run_audit`, `get_audit_status`, `rerun_gate`, `get_run_status`, `verify_fix`, `get_rules`,
-  `get_scope_policy`, `get_known_issues`, `get_fix_plan`, `get_report`, `get_context`,
-  `propose_rule`, `add_flow`, `add_context_note`, `remove_context_note`, `get_setup`, `get_launch_report`.
+  with your API token. Tools include `list_projects`, `get_findings`, `get_fix_brief`, `explain_finding`,
+  `list_plans`, `get_quote`, `run_plan`, `get_coverage`, `get_run_status`, `verify_fix`, `get_rules`,
+  `get_known_issues`, `get_fix_plan`, `get_report`, `get_context`, `propose_rule`, `add_flow`,
+  `add_context_note`, `remove_context_note`, `get_setup` and `get_launch_report`.
 - **`stableship` skill** (`skills/stableship/SKILL.md`). Claude loads it on its own before it
   changes auth, data access, payments or migrations: read the rules, give every new Supabase table
   row level security, never put the service-role key in client code, propose rule changes instead
-  of making them, run a check before pushing risky changes, and fix findings in order. You can
+  of making them, price a test plan and run it only when you agree, and fix findings in order. You can
   also run it as `/stableship:stableship`.
 - **`/stableship:gate` command.** `status`, `check`, `fix`, `why`, `skip` and `test` (see below).
 - **Hooks.** At session start Claude hears about open blocking findings and the rules. Before it
   edits a file that concerns sign-in, data access, payments or the database, it gets the rules
-  for that file. Verdicts of checks it started, and new blocking findings from any push, land in
+  for that file. Verdicts of runs it started, and new blocking findings from any push, land in
   the session as they arrive. See "Hooks" below.
 
 For agents other than Claude Code, `AGENTS-snippet.md` is the same workflow as plain project
@@ -71,13 +71,14 @@ Plugin commands are namespaced by the plugin name, so `/gate` is invoked as `/st
 | Command | What it does | Token scope |
 | --- | --- | --- |
 | `/stableship:gate status` | Latest release verdict and blocking findings for this repo's project. | `read` |
-| `/stableship:gate check [quick\|security\|qa\|full] [--as <role>] [--flow <key>] [--endpoint <path>]` | Starts a check on your current branch (or HEAD, if it is pushed), waits for the verdict and lists blocking findings. Without a scope the change decides; asking for less than the project's minimum runs at the minimum. The options narrow the check. | `run` |
+| `/stableship:gate check [plan]` | Prices a test plan (`full`, `security`, `workflows`, `whats-left` or any plan `list_plans` shows; without one, it suggests one from what is not fresh), tells you what it tests and the most it can charge, and runs it only when you agree. It then waits for the verdict and lists blocking findings. A run over your agent's limit or short of credits gives you the link to approve it or add credits. | `run` |
 | `/stableship:gate fix [findingId]` | For each blocking finding (or just the one named): reads the fix brief, fixes the code to meet its acceptance criteria, asks before committing and pushing, then calls `verify_fix` and reports Fixed / Still blocking. | `run` |
 | `/stableship:gate why <findingId\|runId>` | Why it blocks: confidence, the policy reason, the rule, repro, the verifier's notes, how often it was seen, evidence links. | `read` |
-| `/stableship:gate skip "<reason>"` | Records that the pushed commit needs no check. A change to sign-in, data or money gets its minimum check anyway. | `run` |
+| `/stableship:gate skip "<reason>"` | Adds a `Gate: skip <reason>` line to the next commit message (it asks first), so Stableship records that commit's release as skipped. Every push is still pre-checked for free. | `read` |
+| `/stableship:gate tune` | Makes the next run test more of the app: test accounts that get past a paywall or onboarding, and the paths the review should read first. | `read` |
 | `/stableship:gate test <feature>` | Writes tests in your repository's own framework from the rules and the findings fixed so far, and runs them. | `read` |
 
-Stableship checks the code on GitHub, not your local files. `check` tells you when you have
+Stableship tests the code on GitHub, not your local files. `check` tells you when you have
 unpushed work, and `fix` must push the fix before it can verify it. It asks first.
 
 `fix` never weakens tests, RLS policies or auth checks to make a finding go away, and never reads
@@ -97,7 +98,7 @@ ids this session started and what was already said, never the token.
 | `SessionStart` (startup, resume, clear, compact) | `session-start.mjs` | Lists open blocking findings for the repo, up to 3 rule suggestions waiting for a person's decision, and how many rules it has (`GET /api/v1/findings` and `GET /api/v1/context`, 2.5 second timeout). Starts the session's state file. |
 | `PreToolUse` on `Bash` | `precheck.mjs` | Only for `git push`: lists the files the push sends, asks `GET /api/v1/checklist` for the rules they concern and the questions to answer about the change (never how Stableship matches them), and declines that first push of the commit with the list as the reason, so Claude checks its diff and pushes again. A second push of the same commit goes through; nothing to check, no login or no answer within 2.5 seconds lets the push go ahead. Pushes from your own terminal are never involved. |
 | `PreToolUse` on `Edit`, `Write`, `MultiEdit`, `NotebookEdit` | `prevention.mjs` | When the file looks like sign-in, sessions, Supabase, migrations, SQL, policies, payments, webhooks, API routes or schemas, asks `GET /api/v1/rules?repo=&path=` (2 second timeout) and adds those rules to Claude's context. Ordinary UI files never reach the network. The same area is shown once per 10 minutes. |
-| `PostToolUse` on `run_check`, `verify_fix`, `rerun_gate` | `track-run.mjs` | Remembers the run id. |
+| `PostToolUse` on `run_plan`, `verify_fix` | `track-run.mjs` | Remembers the run id. |
 | `PostToolUse` on `Edit`, `Write`, `MultiEdit`, `Bash` | `inbox.mjs` | At most every 45 seconds: reports runs this session started once they finish, and blocking findings recorded for the repo since the session began (a push check, a click in the app). |
 | `Stop` | `inbox.mjs --final` | The same, at once. If something new blocks, Claude is asked once to carry on and deal with it (`stop_hook_active` keeps it from looping). Stableship's own failures are reported as "not blocking". |
 
@@ -135,12 +136,14 @@ A bare file name matches at any depth under the project, so `Read(.env)` also co
 - **Tools fail with 401 / unauthorized.** Run `/mcp`, pick the Stableship server and choose
   **Authenticate** (or **Re-authenticate** if it was disconnected in Settings → Connected apps).
 - **"lacks the run scope" (403).** Create a token with `run` for `check` and `fix`.
+- **"Not started" with a link (402).** The run is over your agent's spend limit or the app is short of credits:
+  open the link to approve it or add credits. Nothing was charged.
 - **"Not connected" for your repo.** The repo's GitHub `origin` must match a repo connected to a
   Stableship project. Check with `git remote get-url origin` and `/stableship:gate status`.
 - **No session note.** That is expected when nothing blocks. See "Hooks" for how to run a hook
   by hand.
 - **Check says your changes aren't included.** Push the branch, then run `/stableship:gate check`
-  again.
+  again (quote again too: a quote lasts a day and starts one run).
 
 ## License
 

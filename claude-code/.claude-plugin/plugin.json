@@ -1,8 +1,8 @@
 {
   "name": "stableship",
   "displayName": "Stableship",
-  "version": "1.16.0",
-  "description": "Stableship release gate in Claude Code: release verdicts and blocking findings, scoped checks (quick, security, qa, full; one flow, one kind of user or one endpoint), fix-and-verify, why a finding blocks, the matching rules before you edit sign-in, data or payment code, and verdicts delivered into the session.",
+  "version": "1.18.0",
+  "description": "Stableship release gate in Claude Code: release verdicts and blocking findings, test plans priced before they run (Full audit, Security, Workflows, what is left) and run only when you agree, fix-and-verify, why a finding blocks, the matching rules before you edit sign-in, data or payment code, and verdicts delivered into the session.",
   "author": {
     "name": "Stableship",
     "url": "https://stableship.ai"
