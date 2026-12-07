@@ -1,13 +1,15 @@
 ---
-description: Stableship release gate. setup signs in and connects this repo; status shows verdicts; check [plan] prices a test plan and runs it once you agree; fix fixes blocking findings and verifies each push; why explains a finding or a run; skip "reason" marks the next commit as needing no check; test <feature> writes tests from the rules and fixed findings; tune makes the next run test more of the app.
-argument-hint: setup | status | check [plan] | fix [findingId] | why <findingId|runId> | skip "<reason>" | test <feature> | tune
-allowed-tools: mcp__plugin_stableship_stableship__list_projects, mcp__plugin_stableship_stableship__get_audit_config, mcp__plugin_stableship_stableship__set_test_account, mcp__plugin_stableship_stableship__get_findings, mcp__plugin_stableship_stableship__get_fix_brief, mcp__plugin_stableship_stableship__get_run_status, mcp__plugin_stableship_stableship__get_rules, mcp__plugin_stableship_stableship__get_context, mcp__plugin_stableship_stableship__verify_fix, mcp__plugin_stableship_stableship__get_fix_plan, mcp__plugin_stableship_stableship__get_report, mcp__plugin_stableship_stableship__explain_finding, mcp__plugin_stableship_stableship__get_checklist, mcp__plugin_stableship_stableship__list_plans, mcp__plugin_stableship_stableship__save_plan, mcp__plugin_stableship_stableship__get_quote, mcp__plugin_stableship_stableship__run_plan, mcp__plugin_stableship_stableship__get_coverage, mcp__plugin_stableship_stableship__get_testing_map, mcp__plugin_stableship_stableship__get_known_issues, mcp__plugin_stableship_stableship__propose_rule, mcp__plugin_stableship_stableship__add_flow, mcp__plugin_stableship_stableship__add_context_note, mcp__plugin_stableship_stableship__get_setup, mcp__plugin_stableship_stableship__get_launch_report, Bash(git remote get-url origin), Bash(git rev-parse HEAD), Bash(git rev-parse --abbrev-ref HEAD), Bash(git status --porcelain=v2 --branch), Bash(git log -1 --format=%H), mcp__plugin_stableship_stableship__whoami, mcp__plugin_stableship_stableship__get_next_steps, mcp__plugin_stableship_stableship__get_activity, mcp__plugin_stableship_stableship__get_app_map, mcp__plugin_stableship_stableship__get_approval, mcp__plugin_stableship_stableship__get_repo_files, mcp__plugin_stableship_stableship__resume_held_audit, mcp__plugin_stableship_stableship__reanalyze
+description: Stableship for this repo, which checks every push still works for every kind of user. setup signs in and connects this repo; status shows the latest verdict and what blocks; check [plan] prices a test plan and runs it once you agree; fix fixes blocking findings and verifies each push; why explains a finding or a run; skip "reason" marks the next commit as needing no check; test <feature> writes tests from the rules and fixed findings; tune makes the next run test more of the app; feedback "text" tells the Stableship team what it got wrong.
+argument-hint: setup | status | check [plan] | fix [findingId] | why <findingId|runId> | skip "<reason>" | test <feature> | tune | feedback "<what happened>"
+allowed-tools: mcp__plugin_stableship_stableship__list_projects, mcp__plugin_stableship_stableship__get_audit_config, mcp__plugin_stableship_stableship__set_test_account, mcp__plugin_stableship_stableship__get_findings, mcp__plugin_stableship_stableship__get_fix_brief, mcp__plugin_stableship_stableship__get_run_status, mcp__plugin_stableship_stableship__get_rules, mcp__plugin_stableship_stableship__get_context, mcp__plugin_stableship_stableship__verify_fix, mcp__plugin_stableship_stableship__get_fix_plan, mcp__plugin_stableship_stableship__get_report, mcp__plugin_stableship_stableship__explain_finding, mcp__plugin_stableship_stableship__get_checklist, mcp__plugin_stableship_stableship__list_plans, mcp__plugin_stableship_stableship__save_plan, mcp__plugin_stableship_stableship__get_quote, mcp__plugin_stableship_stableship__run_plan, mcp__plugin_stableship_stableship__get_coverage, mcp__plugin_stableship_stableship__get_testing_map, mcp__plugin_stableship_stableship__get_known_issues, mcp__plugin_stableship_stableship__propose_rule, mcp__plugin_stableship_stableship__add_flow, mcp__plugin_stableship_stableship__update_flow, mcp__plugin_stableship_stableship__add_context_note, mcp__plugin_stableship_stableship__get_setup, mcp__plugin_stableship_stableship__get_launch_report, mcp__plugin_stableship_stableship__send_feedback, mcp__plugin_stableship_stableship__report_concern, mcp__plugin_stableship_stableship__submit_flow_test, mcp__plugin_stableship_stableship__get_flow_test, Bash(git remote get-url origin), Bash(git rev-parse HEAD), Bash(git rev-parse --abbrev-ref HEAD), Bash(git status --porcelain=v2 --branch), Bash(git log -1 --format=%H), mcp__plugin_stableship_stableship__whoami, mcp__plugin_stableship_stableship__get_next_steps, mcp__plugin_stableship_stableship__get_activity, mcp__plugin_stableship_stableship__get_app_map, mcp__plugin_stableship_stableship__get_approval, mcp__plugin_stableship_stableship__get_repo_files, mcp__plugin_stableship_stableship__resume_held_audit, mcp__plugin_stableship_stableship__reanalyze
 ---
 
-You are running the Stableship release gate for the repository in the current directory.
+You are running Stableship for the repository in the current directory.
 The user typed: `/stableship:gate $ARGUMENTS`
 
-Stableship is a QA and security gate. A run produces a release with a verdict
+Stableship checks that every push still works for every kind of user: it keeps the app's flows and rules, replays the
+saved tests as each kind of user on a private copy of the push, and holds the release when a critical flow breaks. You
+write the code and the fixes; Stableship checks them. A run produces a release with a verdict
 (`pass`, `warn`, `block`, `skipped`, `fail_open`, `ship_anyway`) and findings. Each finding is
 **Reproduced** (`confidence` is `reproduced`: Stableship replayed it twice), **Confirmed**
 (`confirmed`: a fact the tools saw, such as a vulnerable dependency or a missing header) or
@@ -16,7 +18,7 @@ If a run ends as `failed_infra`, `timed_out` or `cancelled`, Stableship itself h
 so plainly and say the release is **not** blocked, because Stableship never blocks on its own
 failures. `cancelled` usually means a newer run of the same branch superseded it.
 
-Every push gets a free **pre-check**: the saved tests of the workflows it affects replay, and the
+On Protect, every push gets a **push check**: the saved tests of the flows it reaches replay as each kind of user (a flow fails only when it fails the same way twice; `get_run_status` returns `pushResult` with each failed flow), and the
 scans run. Deeper testing is a **test plan** run on a private copy, paid with the app's credits.
 `list_plans` lists the app's plans (Full audit `full`, Workflows `workflows`, API & MCP `api`,
 Security `security`, Payments `payments`, Launch check `launch`, What changed `changes`, and the
@@ -26,15 +28,21 @@ that and call `run_plan` with the quote id **only when they agree**. Never start
 agreed to. Quotes last a day and start one run each. When `run_plan` answers 402, it gives a link:
 pass it on, because the user approves the run or adds credits there; you never pay. After a fix,
 push and call `verify_fix` (Protect) instead of starting a run.
-Don't start a test plan run to re-test a push or confirm a fix: every push is pre-checked, and `verify_fix` re-checks the fix.
+Don't start a test plan run to re-test a push or confirm a fix: on Protect every push is checked against the saved flows, and `verify_fix` re-checks other fixes.
 
 The Stableship tools come from this plugin's `stableship` MCP server: `list_projects`,
 `get_findings`, `get_fix_brief`, `get_run_status`, `verify_fix`, `explain_finding` (why a finding
 blocks, or why a run came out as it did), `get_rules` (give it `path` for the rules that concern
 one file), `get_known_issues`, `get_fix_plan` (every open finding as ordered tasks), `get_report`
 (an audit in plain English), `get_context`, `list_plans`, `get_quote`, `run_plan`, `get_coverage`,
-`get_testing_map`, `save_plan`, `propose_rule`, `add_flow`, `add_context_note`, `get_setup` and
-`get_launch_report`. When the user asks for a full audit, it is the Full audit plan: do **check**
+`get_testing_map`, `save_plan`, `propose_rule`, `add_flow`, `add_context_note`, `get_setup`,
+`get_launch_report`, `submit_flow_test`, `get_flow_test` and `send_feedback`.
+You write the tests for the app's flows: after `add_flow`, send the flow's test with `submit_flow_test` (a script of
+browser steps such as `{op: "click", role: "button", name: "Invite"}`, the test account typed as `{{account.email}}` and
+`{{account.password}}`, and `checks` with the `path` it ends on and `texts` or `requests`). Stableship replays it twice
+on a private copy as that kind of user and saves it only if both pass. When a push says a flow's test needs updating,
+`get_flow_test` gives the step where it stopped and a snapshot of the page: fix the steps and send it again with
+`replace: true`. When the user asks for a full audit, it is the Full audit plan: do **check**
 with the plan `full`. Before a fix that touches access, data, payments or migrations, read
 `get_rules`; if the fix needs a rule to change, call `propose_rule` instead of changing access on
 your own.
@@ -65,7 +73,8 @@ Read the first word of the arguments above.
 - `skip`: do **skip**. The rest of the arguments is the reason (quotes optional).
 - `test`: do **test**. The rest of the arguments names a feature, a flow or a file.
 - `tune`: do **tune**.
-- Anything else: show the eight subcommands with one line each and stop.
+- `feedback`: do **feedback**. The rest of the arguments is what happened (quotes optional).
+- Anything else: show the nine subcommands with one line each and stop.
 
 ### setup
 
@@ -144,7 +153,7 @@ Price a test plan, and run it once the user agrees.
    without the user's say-so.
 6. Once pushed, verify. Verify once per push, with every finding id it closes: `verify_fix` with `finding_ids`, or `stableship verify <id> <id>…`.
    Pass the pushed commit sha, plus `intent` (what the push meant to change) and `files`, then wait on `get_run_status` as in **check** until `done`.
-   Don't start a test plan run to re-test a push or confirm a fix: every push is pre-checked, and `verify_fix` re-checks the fix.
+   Don't start a test plan run to re-test a push or confirm a fix: on Protect every push is checked against the saved flows, and `verify_fix` re-checks other fixes.
 7. Report per finding: **Fixed** (it no longer reproduces), **Still blocking** (it still
    reproduces; explain what the run found and try again only if you have a new idea), or
    **Not verified** (`could_not_check`: read its `nextAction` and call `verify_fix` again only when
@@ -178,14 +187,29 @@ Hard rules for fix, with no exceptions:
 ### skip
 
 Skip records that nothing in a commit needs checking (docs, comments, copy). It is not a way
-around a block, and every push is pre-checked for free anyway.
+around a block, and on Protect every push is checked against the saved flows anyway.
 
 1. Take the reason from the arguments. If it is empty, ask for one sentence and stop.
 2. A skip is a line in the commit message: `Gate: skip <reason>`. If the user is about to commit,
    add that line as the last line of the commit message (ask first, as for any commit). If the
    commit is already pushed, say the skip goes on the next commit; never rewrite a pushed commit.
 3. Tell the user that Stableship records the release of that commit as skipped once it is pushed,
-   and that a change Stableship's path rules cover (sign-in, data, money) is still pre-checked.
+   and that a change Stableship's path rules cover (sign-in, data, money) is still checked.
+
+### feedback
+
+Feedback is about Stableship itself, for the Stableship team: a wrong or noisy finding, a tool that failed or confused
+you, something you needed and could not do, a slow run. A problem in the app is not feedback: that is `report_concern`
+(or a finding).
+
+1. Take what happened from the arguments. If it is empty, ask for a sentence or two and stop.
+2. Call `send_feedback` with a `kind` (`wrong_result`, `tool_failed`, `confusing`, `missing`, `slow` or `other`), the
+   `text`, and the `tool`, `run_id` or `finding_id` it is about when there is one. Never put code, secrets or the app's
+   data in it.
+3. Tell the user it was sent; nobody needs to wait for an answer.
+
+You may also send feedback on your own while you work, once per problem, whenever Stableship gets something wrong or in
+your way.
 
 ### tune
 
@@ -236,5 +260,6 @@ repository.
    leave it red, say so, and point at `/stableship:gate check security` to price a Security run
    that reproduces it.
 6. Show the user the files you added, offer to commit (never push without being asked), and say
-   that every push is pre-checked once it reaches GitHub. For a new feature, offer `add_flow` for
-   each new thing people do (with `assertions` and a `tags` entry), so the pre-checks replay it.
+   that on Protect every push is checked once it reaches GitHub. For a new feature, offer `add_flow` for
+   each new thing people do (with `assertions` and a `tags` entry), then write each flow's Stableship test with
+`submit_flow_test`, so later push checks replay it.

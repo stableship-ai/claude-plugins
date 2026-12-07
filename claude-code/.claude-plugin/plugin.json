@@ -1,8 +1,8 @@
 {
   "name": "stableship",
   "displayName": "Stableship",
-  "version": "1.18.0",
-  "description": "Stableship release gate in Claude Code: release verdicts and blocking findings, test plans priced before they run (Full audit, Security, Workflows, what is left) and run only when you agree, fix-and-verify, why a finding blocks, the matching rules before you edit sign-in, data or payment code, and verdicts delivered into the session.",
+  "version": "1.19.0",
+  "description": "Stableship in Claude Code: every push, your app still works for every kind of user. Stableship keeps the app's flows and rules, replays the saved tests as each kind of user on a private copy of every push, and holds the release when a critical flow breaks. Push results and blocking findings arrive in the session; Claude gets the rules before it edits sign-in, data or payment code, fixes from fix briefs and verifies each push, prices test plans before they run, and tells the Stableship team what it got wrong.",
   "author": {
     "name": "Stableship",
     "url": "https://stableship.ai"
@@ -17,8 +17,8 @@
   "license": "MIT",
   "keywords": [
     "qa",
-    "security",
-    "release-gate",
+    "testing",
+    "coding-agents",
     "supabase",
     "mcp"
   ],

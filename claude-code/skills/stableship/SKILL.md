@@ -2,13 +2,15 @@
 name: stableship
 description: Keep an app inside its Stableship rules while changing it. Use before changing auth, sign-in, who can see or change data, row level security, Supabase tables or migrations, payments, or API routes; before pushing a risky change; when a Stableship finding blocks a release; and when fixing Stableship findings. Covers reading the rules for the file you are editing, proposing rule changes, pricing and running test plans with the person's agreement, explaining why something blocks, and fixing findings in order.
 when_to_use: The repo is connected to Stableship (the stableship MCP tools answer for it, or it has a .gate/rules.md). Triggers include "add a table", "change permissions", "add an admin page", "fix the Stableship findings", "work through the open Stableship findings", "why does this block", "is this safe to ship".
-allowed-tools: mcp__plugin_stableship_stableship__list_projects mcp__plugin_stableship_stableship__get_rules mcp__plugin_stableship_stableship__get_context mcp__plugin_stableship_stableship__get_findings mcp__plugin_stableship_stableship__get_fix_brief mcp__plugin_stableship_stableship__get_run_status mcp__plugin_stableship_stableship__explain_finding mcp__plugin_stableship_stableship__get_checklist mcp__plugin_stableship_stableship__report_concern mcp__plugin_stableship_stableship__get_code_map mcp__plugin_stableship_stableship__list_plans mcp__plugin_stableship_stableship__save_plan mcp__plugin_stableship_stableship__get_quote mcp__plugin_stableship_stableship__run_plan mcp__plugin_stableship_stableship__get_coverage mcp__plugin_stableship_stableship__get_testing_map mcp__plugin_stableship_stableship__get_trust_embeds mcp__plugin_stableship_stableship__get_known_issues mcp__plugin_stableship_stableship__get_fix_plan mcp__plugin_stableship_stableship__verify_fix mcp__plugin_stableship_stableship__propose_rule mcp__plugin_stableship_stableship__add_flow mcp__plugin_stableship_stableship__add_context_note mcp__plugin_stableship_stableship__remove_context_note mcp__plugin_stableship_stableship__whoami mcp__plugin_stableship_stableship__get_next_steps mcp__plugin_stableship_stableship__get_activity mcp__plugin_stableship_stableship__get_app_map mcp__plugin_stableship_stableship__get_approval mcp__plugin_stableship_stableship__get_repo_files mcp__plugin_stableship_stableship__resume_held_audit mcp__plugin_stableship_stableship__reanalyze mcp__plugin_stableship_stableship__set_role mcp__plugin_stableship_stableship__set_role_reach mcp__plugin_stableship_stableship__create_app mcp__plugin_stableship_stableship__link_repo
+allowed-tools: mcp__plugin_stableship_stableship__list_projects mcp__plugin_stableship_stableship__get_rules mcp__plugin_stableship_stableship__get_context mcp__plugin_stableship_stableship__get_findings mcp__plugin_stableship_stableship__get_fix_brief mcp__plugin_stableship_stableship__get_run_status mcp__plugin_stableship_stableship__explain_finding mcp__plugin_stableship_stableship__get_checklist mcp__plugin_stableship_stableship__report_concern mcp__plugin_stableship_stableship__get_code_map mcp__plugin_stableship_stableship__list_plans mcp__plugin_stableship_stableship__save_plan mcp__plugin_stableship_stableship__get_quote mcp__plugin_stableship_stableship__run_plan mcp__plugin_stableship_stableship__get_coverage mcp__plugin_stableship_stableship__get_testing_map mcp__plugin_stableship_stableship__send_feedback mcp__plugin_stableship_stableship__submit_flow_test mcp__plugin_stableship_stableship__get_flow_test mcp__plugin_stableship_stableship__get_known_issues mcp__plugin_stableship_stableship__get_fix_plan mcp__plugin_stableship_stableship__verify_fix mcp__plugin_stableship_stableship__propose_rule mcp__plugin_stableship_stableship__add_flow mcp__plugin_stableship_stableship__update_flow mcp__plugin_stableship_stableship__add_context_note mcp__plugin_stableship_stableship__remove_context_note mcp__plugin_stableship_stableship__whoami mcp__plugin_stableship_stableship__get_next_steps mcp__plugin_stableship_stableship__get_activity mcp__plugin_stableship_stableship__get_app_map mcp__plugin_stableship_stableship__get_approval mcp__plugin_stableship_stableship__get_repo_files mcp__plugin_stableship_stableship__resume_held_audit mcp__plugin_stableship_stableship__reanalyze mcp__plugin_stableship_stableship__set_role mcp__plugin_stableship_stableship__set_role_reach mcp__plugin_stableship_stableship__create_app mcp__plugin_stableship_stableship__link_repo
 ---
 
 # Working inside Stableship's rules
 
-Stableship tests this app before each release, signing in as each kind of user, and holds the
-release when a rule breaks. The rules say who may see, create, change and delete what. The tools
+Stableship checks that every push still works for every kind of user. It keeps the app's flows (things
+people do, with the kinds of user who do them) and its rules (who may see, create, change and delete
+what), replays the saved tests as each kind of user on a private copy of each push, and holds the
+release when a critical flow breaks. You write the code and the fixes; Stableship checks them. The tools
 below come from the `stableship` MCP server (in Claude Code: `mcp__plugin_stableship_stableship__<tool>`).
 Pass `repo` as `owner/name` from `git remote get-url origin` when a tool asks for the project.
 
@@ -59,7 +61,7 @@ pass their answer to decide_rule_suggestion; never decide one yourself.
 
 When you build something people will rely on (a new page, a checkout step, inviting a teammate), call
 `add_flow` with a `title`, the page it `start`s on, the `roles` who do it, the `steps` and what
-`success` looks like, and a `reason`, so every check clicks through it from now on. Set `critical`
+`success` looks like, and a `reason`, then write its test (see "Writing and keeping the tests"). Set `critical`
 only for sign-in, payments and the app's main action. A rule decides who may do something; a flow
 checks that it works. The founder sees and edits flows under Flows and rules under Access.
 
@@ -78,17 +80,15 @@ own reading, not a result: Stableship still checks the pushed commit.
 After checking your change, report what you could not confirm with report_concern (what worries you and the
 files); the next run tests it first. Never use it to say something is safe.
 
-## Putting the trust badge on the site
-
-When the person asks to add the Stableship trust badge or a link to their trust page, call `get_trust_embeds` (with the
-`placement` they want, or none to see every place) and add the snippet it returns exactly as given, in the place its
-`where` names. Don't restyle or resize the badge, and add a "Security" link to the footer that opens `pageUrl`.
-
 ## Testing with test plans
 
 Risky means auth, data access, payments, migrations or anything a rule mentions. Commit and push (after the user
-agrees). Every push gets a free pre-check: the saved tests of the workflows it affects replay, and the scans run.
-Don't start a test plan run to re-test a push or confirm a fix: every push is pre-checked, and `verify_fix` re-checks the fix.
+agrees). On Protect, every push gets a push check: the saved tests of the flows it reaches, plus every flow that failed
+before, replay as each kind of user on a private copy (no model, no charge), and the scans run. A flow fails only when it
+fails the same way twice, and a failed critical flow holds the release. After you push, follow the push's run with
+`get_run_status`: on a push check it returns `pushResult`, each flow that failed or was not checked, with the reason.
+Fix a failed flow from its fix brief and push again; the next push replays it, and a pass closes it.
+Don't start a test plan run to re-test a push or confirm a fix: on Protect every push is checked against the saved flows, and `verify_fix` re-checks other fixes.
 
 Deeper testing is a test plan run on a private copy, paid with the app's credits. `list_plans` lists the app's plans
 (Full audit `full`, Workflows `workflows`, API & MCP `api`, Security `security`, Payments `payments`, Launch check
@@ -108,10 +108,42 @@ Deeper testing is a test plan run on a private copy, paid with the app's credits
    `failed_infra`, `timed_out` or `cancelled` are Stableship's own problem and never block, and what they could not
    test is credited back; offer to quote the plan again.
 
-A risky push is quoted for What changed on its own; offer that run when the pre-check's result names it.
-After building a feature: add a workflow for each new thing people do (`add_flow` with `assertions` and a `tags`
-entry for the feature), group them with `save_plan` if it helps, then quote What changed or the plan that covers
+A risky push is quoted for What changed on its own; offer that run when the push check's result names it.
+After building a feature: add a flow for each new thing people do (`add_flow` with `roles`, `assertions` and a `tags`
+entry for the feature), or change one that exists with `update_flow` (by its key; a flow with no `assertions` passes
+on less than it should), then write each flow's test with `submit_flow_test`; later push checks replay it. Group them with `save_plan` if it helps, then quote What changed or the plan that covers
 them. `get_testing_map` gives the whole app and what testing it would take, in Markdown.
+
+## Writing and keeping the tests
+
+You write the tests for the app's flows; Stableship keeps them and replays them on every push.
+
+1. After building something people will do (a new page, a checkout step, inviting a teammate), add it as a flow with
+   `add_flow` (above), then write its test with `submit_flow_test`: the flow's key, the kind of user (`role_key`, or
+   `signed_out`), `viewport` (`desktop` or `mobile`) and a `script`.
+2. The script is `{version: 1, start, actions, checks}`. Each action is one step in the browser: `open` (`path`),
+   `click` (`role` and `name`, `text` or `selector`), `fill` (`label`, `placeholder` or `selector`, and `value`), `press`
+   (`key`), `wait` (`ms`, at most 5000), `upload`, `select`, `hover` or `clock`. Prefer roles, names and labels the user
+   sees over CSS selectors. Type the test account as `{{account.email}}` and `{{account.password}}`, never a real
+   address or password: each private copy has its own accounts. `checks` is required: the `path` the flow ends on, and
+   at least one of `texts` (up to 3 words or headings that stay put) or `requests` (the saves the flow makes, like
+   `{method: "POST", path: "/rest/v1/invites"}`).
+3. Stableship replays it twice on a private copy as that kind of user, with no model, and saves it only if both pass.
+   `get_run_status` with the run it gives says accepted or rejected, with the step that failed; fix the script and send
+   it again. A test that already passes is never replaced unless you pass `replace: true`.
+4. When a push says a flow was not checked because its test needs updating (the page changed, not the app breaking),
+   call `get_flow_test` for that flow: it returns the saved script, the step where the replay stopped and a snapshot of
+   the page there. Rewrite the steps to match the page and send it again with `replace: true`. If nobody updates it
+   within a day, Stableship rebuilds it itself.
+
+A failed flow is different: it failed the same way twice, so the app broke. Fix the app, not the test.
+
+## When Stableship gets something wrong
+
+When Stableship itself gets something wrong or in your way (a wrong or noisy finding, a tool that failed or confused
+you, something you needed and could not do, a slow run), tell the Stableship team once with `send_feedback`: a `kind`,
+what happened and what you expected, and the `tool`, `run_id` or `finding_id` it is about. Never include code, secrets
+or the app's data. It is not for problems in the app (that is `report_concern`), and it never changes a verdict.
 
 ## When something blocks and the user asks why
 

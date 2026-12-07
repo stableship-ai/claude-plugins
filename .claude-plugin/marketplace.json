@@ -9,7 +9,7 @@
     {
       "name": "stableship",
       "source": "./claude-code",
-      "description": "Release verdicts, blocking findings, test plans priced before they run, fix-and-verify, why a finding blocks, and the matching rules before you edit sign-in, data or payment code."
+      "description": "Every push, your app still works for every kind of user: push check results and blocking findings in the session, the rules before you edit sign-in, data or payment code, fix-and-verify, and test plans priced before they run."
     }
   ]
 }

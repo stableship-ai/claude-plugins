@@ -1,18 +1,22 @@
 # Stableship plugin for Claude Code
 
-Stableship is a QA and security gate for AI-built apps. Docs: https://stableship.ai/docs/agents/claude-code. This plugin brings it into Claude Code:
+Stableship keeps your app working for every kind of user while you ship with a coding agent. It keeps the app's flows
+(things people do, with the kinds of user who do them) and rules, replays the saved tests as each kind of user on a
+private copy of every push, and holds the release when a critical flow breaks. Your coding agent writes the code and
+fixes what breaks; Stableship checks it. Docs: https://stableship.ai/docs/agents/claude-code. This plugin brings it into
+Claude Code:
 
 - **MCP server.** Connects Claude to the Stableship MCP server (`https://api.stableship.ai/mcp`)
   with your API token. Tools include `list_projects`, `get_findings`, `get_fix_brief`, `explain_finding`,
   `list_plans`, `get_quote`, `run_plan`, `get_coverage`, `get_run_status`, `verify_fix`, `get_rules`,
   `get_known_issues`, `get_fix_plan`, `get_report`, `get_context`, `propose_rule`, `add_flow`,
-  `add_context_note`, `remove_context_note`, `get_setup` and `get_launch_report`.
+  `add_context_note`, `remove_context_note`, `get_setup`, `get_launch_report`, `submit_flow_test`, `get_flow_test` and `send_feedback`.
 - **`stableship` skill** (`skills/stableship/SKILL.md`). Claude loads it on its own before it
   changes auth, data access, payments or migrations: read the rules, give every new Supabase table
   row level security, never put the service-role key in client code, propose rule changes instead
   of making them, price a test plan and run it only when you agree, and fix findings in order. You can
   also run it as `/stableship:stableship`.
-- **`/stableship:gate` command.** `status`, `check`, `fix`, `why`, `skip` and `test` (see below).
+- **`/stableship:gate` command.** `status`, `check`, `fix`, `why`, `skip`, `test`, `tune` and `feedback` (see below).
 - **Hooks.** At session start Claude hears about open blocking findings and the rules. Before it
   edits a file that concerns sign-in, data access, payments or the database, it gets the rules
   for that file. Verdicts of runs it started, and new blocking findings from any push, land in
@@ -74,9 +78,10 @@ Plugin commands are namespaced by the plugin name, so `/gate` is invoked as `/st
 | `/stableship:gate check [plan]` | Prices a test plan (`full`, `security`, `workflows`, `whats-left` or any plan `list_plans` shows; without one, it suggests one from what is not fresh), tells you what it tests and the most it can charge, and runs it only when you agree. It then waits for the verdict and lists blocking findings. A run over your agent's limit or short of credits gives you the link to approve it or add credits. | `run` |
 | `/stableship:gate fix [findingId]` | For each blocking finding (or just the one named): reads the fix brief, fixes the code to meet its acceptance criteria, asks before committing and pushing, then calls `verify_fix` and reports Fixed / Still blocking. | `run` |
 | `/stableship:gate why <findingId\|runId>` | Why it blocks: confidence, the policy reason, the rule, repro, the verifier's notes, how often it was seen, evidence links. | `read` |
-| `/stableship:gate skip "<reason>"` | Adds a `Gate: skip <reason>` line to the next commit message (it asks first), so Stableship records that commit's release as skipped. Every push is still pre-checked for free. | `read` |
+| `/stableship:gate skip "<reason>"` | Adds a `Gate: skip <reason>` line to the next commit message (it asks first), so Stableship records that commit's release as skipped. On Protect, every push is still checked against the saved flows. | `read` |
 | `/stableship:gate tune` | Makes the next run test more of the app: test accounts that get past a paywall or onboarding, and the paths the review should read first. | `read` |
 | `/stableship:gate test <feature>` | Writes tests in your repository's own framework from the rules and the findings fixed so far, and runs them. | `read` |
+| `/stableship:gate feedback "<what happened>"` | Tells the Stableship team what Stableship itself got wrong or where it got in the way (a wrong finding, a tool that failed or confused Claude, something missing). Never code, secrets or your app's data. | `read` |
 
 Stableship tests the code on GitHub, not your local files. `check` tells you when you have
 unpushed work, and `fix` must push the fix before it can verify it. It asks first.

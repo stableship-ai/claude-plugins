@@ -80,7 +80,7 @@ export function summarize(repo, findings) {
   if (n > MAX_LISTED) lines.push(`- …and ${n - MAX_LISTED} more.`);
   lines.push(
     'The /stableship:gate fix command fixes and verifies them; the get_fix_brief tool returns the fix brief for one finding, and explain_finding says why one blocks.',
-    'When the user asks to fix them ("fix them", "fix the audit", "work through the findings"), call get_fix_plan and work through its tasks in order, then verify_fix each one.',
+    'When the user asks to fix them ("fix them", "fix the findings", "work through the findings"), call get_fix_plan and work through its tasks in order, then verify_fix each one.',
   );
   return `${lines.join('\n')}\n`;
 }
@@ -117,8 +117,8 @@ export function suggestionsLine(repo, body) {
 }
 
 /**
- * Results that finished since the last session in this repository (audits, the day's deep checks, checks someone asked
- * for). The first session looks back a day and a half.
+ * Results that finished since the last session in this repository (test plan runs, checks of risky pushes, checks someone
+ * asked for). The first session looks back a day and a half.
  * @param {string | undefined} apiUrl
  * @param {string} repo
  * @param {string} since ISO time
@@ -137,7 +137,7 @@ export function finishedLine(body) {
   if (runs.length === 0) return '';
   const lines = ['Stableship: since the last session here:'];
   for (const r of runs) {
-    const what = r.kind === 'audit' ? 'An audit' : r.kind === 'deep_check' ? (r.pushes ? `The deep check of ${r.pushes} risky push${r.pushes === 1 ? '' : 'es'}` : 'A deep check') : 'A check someone asked for';
+    const what = r.kind === 'audit' ? 'A test plan run' : r.kind === 'deep_check' ? (r.pushes ? `The check of ${r.pushes} risky push${r.pushes === 1 ? '' : 'es'}` : 'A check of risky pushes') : 'A check someone asked for';
     const b = Number(r.blocking) || 0; const f = Number(r.findings) || 0;
     const found = b ? `${b} blocking problem${b === 1 ? '' : 's'} (${f} finding${f === 1 ? '' : 's'} in all)` : f ? `nothing blocking, ${f} finding${f === 1 ? '' : 's'} to look at` : 'nothing to fix';
     lines.push(`- ${what} finished: ${found}. ${clean(r.url, 200)}`);
