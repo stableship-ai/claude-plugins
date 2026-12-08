@@ -145,6 +145,9 @@ you, something you needed and could not do, a slow run), tell the Stableship tea
 what happened and what you expected, and the `tool`, `run_id` or `finding_id` it is about. Never include code, secrets
 or the app's data. It is not for problems in the app (that is `report_concern`), and it never changes a verdict.
 
+On Free or in the Protect trial, a result may carry `upgrade`: what Protect would add at that moment, and its `url`.
+When a result has `upgrade`, tell the person once what it adds and give the link; never upgrade or pay for them.
+
 ## When something blocks and the user asks why
 
 Call `explain_finding` with the finding id (or with the run id for the whole verdict). It gives

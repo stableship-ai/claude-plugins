@@ -1,7 +1,7 @@
 {
   "name": "stableship",
   "displayName": "Stableship",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "description": "Stableship in Claude Code: every push, your app still works for every kind of user. Stableship keeps the app's flows and rules, replays the saved tests as each kind of user on a private copy of every push, and holds the release when a critical flow breaks. Push results and blocking findings arrive in the session; Claude gets the rules before it edits sign-in, data or payment code, fixes from fix briefs and verifies each push, prices test plans before they run, and tells the Stableship team what it got wrong.",
   "author": {
     "name": "Stableship",

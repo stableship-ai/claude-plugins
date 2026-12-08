@@ -66,6 +66,9 @@ something you needed and could not do), tell the Stableship team once with `send
 happened, and the `tool`, `run_id` or `finding_id`. Never include code, secrets or the app's data; problems in
 the app go to `report_concern`.
 
+**When a result has `upgrade`** (Free or the Protect trial), tell the person once what it adds and give the link;
+never upgrade or pay for them.
+
 **Before editing a file** that concerns sign-in, data access, payments or the database, call
 `get_rules` with `path` set to that file for just the rules that apply to it.
 

@@ -37,6 +37,7 @@ one file), `get_known_issues`, `get_fix_plan` (every open finding as ordered tas
 (an audit in plain English), `get_context`, `list_plans`, `get_quote`, `run_plan`, `get_coverage`,
 `get_testing_map`, `save_plan`, `propose_rule`, `add_flow`, `add_context_note`, `get_setup`,
 `get_launch_report`, `submit_flow_test`, `get_flow_test` and `send_feedback`.
+When a result has `upgrade` (Free or the Protect trial), tell the person once what it adds and give the link; never upgrade or pay for them.
 You write the tests for the app's flows: after `add_flow`, send the flow's test with `submit_flow_test` (a script of
 browser steps such as `{op: "click", role: "button", name: "Invite"}`, the test account typed as `{{account.email}}` and
 `{{account.password}}`, and `checks` with the `path` it ends on and `texts` or `requests`). Stableship replays it twice
